@@ -28,7 +28,7 @@ def test_missing_fields_fall_back_to_defaults(tmp_path: Path) -> None:
 
     config = Config.load(config_path)
 
-    assert config.app.name == "{{ project_name }}"
+    assert config.app.name == Config().app.name
 
 
 def test_environment_variables_do_not_override_yaml(

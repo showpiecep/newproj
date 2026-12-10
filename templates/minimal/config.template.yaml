@@ -1,4 +1,4 @@
 # yaml-language-server: $schema=./config.schema.json
 app:
-  name: "{{ project_name }}"
+  name: {{ project_name_literal }}
   seed: 42

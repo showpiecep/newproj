@@ -15,6 +15,14 @@ python_version:
   type: str
   default: "3.13"
 
+# Строковый литерал для YAML, TOML и Python. Unicode сохраняется как есть,
+# поскольку TOML не принимает суррогатные пары из JSON.
+project_name_literal:
+  type: str
+  when: false
+  default: >-
+    "{% for char in project_name %}{{ (char | tojson)[1:-1] if char < ' ' or '"' == char or '\\' == char or '\x7f' <= char <= '\x9f' else char }}{% endfor %}"
+
 _templates_suffix: ""
 
 _copy_without_render:
@@ -28,6 +36,8 @@ _exclude:
   - ".newproj-managed"
   # Артефакты локальной работы с шаблоном не должны попадать в новый проект.
   - "config.yaml"
+  - "config.*.yaml"
+  - "!config.template.yaml"
   - "config.schema.json"
   - ".venv"
   - ".venv/**"

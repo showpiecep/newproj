@@ -1,61 +1,31 @@
 from pathlib import Path
 from typing import Self
 
-from pydantic_settings import (
-    BaseSettings,
-    PydanticBaseSettingsSource,
-    SettingsConfigDict,
-    YamlConfigSettingsSource,
-)
-
-from .requirements import UnfilledSettingsError, unfilled_fields
-from .sections.app import AppSettings
-from .sections.base import Base
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Config(Base):
-    """Master configuration containing every settings section."""
+class AppSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
-    model_config = SettingsConfigDict(
-        extra="forbid",
-        frozen=True,
-        yaml_file="config.yaml",
-        yaml_file_encoding="utf-8",
-    )
+    name: str = "{{ project_name_literal[1:-1] }}"  # fmt: skip
+    seed: int = Field(default=42, description="Зерно генераторов случайных чисел.")
+
+
+class Config(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     app: AppSettings = AppSettings()
 
     @classmethod
-    def settings_customise_sources(
-        cls,
-        settings_cls: type[BaseSettings],
-        init_settings: PydanticBaseSettingsSource,
-        env_settings: PydanticBaseSettingsSource,
-        dotenv_settings: PydanticBaseSettingsSource,
-        file_secret_settings: PydanticBaseSettingsSource,
-    ) -> tuple[PydanticBaseSettingsSource, ...]:
-        return (init_settings, YamlConfigSettingsSource(settings_cls))
+    def load(cls, path: str | Path | None = None) -> Self:
+        config_path = Path("config.yaml") if path is None else Path(path)
+        try:
+            contents = config_path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if path is not None:
+                raise
+            return cls()
 
-    @classmethod
-    def load(cls, path: str | Path = "config.yaml") -> Self:
-        config_path = Path(path)
-        if not config_path.is_file():
-            raise FileNotFoundError(
-                f"Нет файла конфигурации: {config_path}. Создайте его командой make config."
-            )
-
-        class FileConfig(cls):
-            model_config = SettingsConfigDict(
-                extra="forbid",
-                frozen=True,
-                yaml_file=config_path,
-                yaml_file_encoding="utf-8",
-            )
-
-        config = FileConfig()
-
-        unfilled = unfilled_fields(config)
-        if unfilled:
-            raise UnfilledSettingsError(unfilled, str(config_path))
-
-        return config
+        data = yaml.safe_load(contents)
+        return cls.model_validate({} if data is None else data)

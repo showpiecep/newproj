@@ -1,21 +1,13 @@
-import sys
-
-from .settings import Config, UnfilledSettingsError
+from .settings import Config
 
 
 def run() -> None:
-    """Загрузить конфигурацию и запустить проект.
+    """Точка входа проекта: `make run`."""
+    # 1. Загрузить настройки проекта.
+    config = Config.load()
 
-    Незаполненный конфиг — не сбой программы, а сообщение оператору, поэтому
-    traceback здесь не нужен.
-    """
-    try:
-        config = Config.load()
-    except UnfilledSettingsError as error:
-        print(error, file=sys.stderr)
-        raise SystemExit(1) from None
-
-    print(f"{config.app.name}: конфигурация загружена, seed={config.app.seed}")
+    # 2. Показать имя проекта и активный seed.
+    print(f"{config.app.name}: seed={config.app.seed}")
 
 
 if __name__ == "__main__":

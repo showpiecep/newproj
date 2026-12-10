@@ -1,4 +1,4 @@
-.PHONY: init config config-check config-template format-check hooks run test lint format check
+.PHONY: init config-check config-template format-check hooks run test lint format check
 
 init:
 	uv sync --all-groups
@@ -13,20 +13,13 @@ hooks:
 		echo "Выполните git init, затем make hooks."; \
 	fi
 
-# Локальный конфиг с секретами: создаётся один раз и в git не попадает. В нём только
-# секреты и обязательные поля, остальное — умолчания (полный список —
-# config.template.yaml, полная копия — cp config.template.yaml config.yaml).
-config:
-	@uv run python scripts/config_init.py config.yaml
-
-# Шаблон конфигурации и его JSON Schema не должны отставать от моделей настроек.
 config-check:
 	uv run python scripts/config_template.py
 
 config-template:
 	uv run python scripts/config_template.py --write
 
-run: config
+run:
 	uv run python -m {{ project_slug }}.main
 
 test:

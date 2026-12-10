@@ -1,12 +1,11 @@
 [project]
 name = "{{ project_slug }}"
 version = "0.1.0"
-description = "{{ project_name }}"
+description = {{ project_name_literal }}
 readme = "README.md"
 requires-python = ">={{ python_version }}"
 dependencies = [
     "pydantic>=2.10",
-    "pydantic-settings>=2.7",
     "pyyaml>=6.0",
 ]
 
