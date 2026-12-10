@@ -157,9 +157,10 @@ def test_cli_lists_templates(
     assert "inspect-eval" in output
 
 
-def test_update_uses_uv_tool_upgrade(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_update_reinstalls_from_latest_immutable_release(monkeypatch: pytest.MonkeyPatch) -> None:
     commands: list[list[str]] = []
     monkeypatch.setattr(cli.shutil, "which", lambda name: "/bin/uv" if name == "uv" else None)
+    monkeypatch.setattr(cli, "_latest_release_tag", lambda: "v0.3.8")
 
     def fake_run(command: list[str], *, check: bool) -> SimpleNamespace:
         assert check is False
@@ -171,7 +172,15 @@ def test_update_uses_uv_tool_upgrade(monkeypatch: pytest.MonkeyPatch) -> None:
     result = cli.update_tool(SimpleNamespace(check=False))
 
     assert result == 0
-    assert commands == [["/bin/uv", "tool", "upgrade", "newproj", "--reinstall"]]
+    assert commands == [
+        [
+            "/bin/uv",
+            "tool",
+            "install",
+            "--reinstall",
+            "https://github.com/showpiecep/newproj/releases/download/v0.3.8/newproj-templates.tar.gz",
+        ]
+    ]
 
 
 def test_cli_uses_utf8_when_parent_shell_has_legacy_encoding() -> None:

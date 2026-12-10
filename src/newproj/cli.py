@@ -317,6 +317,11 @@ def _latest_release_tag() -> str:
     return final_url.rsplit(marker, 1)[1]
 
 
+def _release_archive_url(tag: str) -> str:
+    repository = os.environ.get("NEWPROJ_REPOSITORY_URL", DEFAULT_REPOSITORY_URL).rstrip("/")
+    return f"{repository}/releases/download/{tag}/newproj-templates.tar.gz"
+
+
 def update_tool(args: argparse.Namespace) -> int:
     if args.check:
         latest = _latest_release_tag()
@@ -329,10 +334,12 @@ def update_tool(args: argparse.Namespace) -> int:
     uv = shutil.which("uv")
     if uv is None:
         raise RuntimeError("Не найден uv. Установите его: https://docs.astral.sh/uv/")
-    # Установка идёт по адресу `releases/latest/download/...`, который не
-    # меняется от релиза к релизу. uv сравнивает такие требования по URL, а не
-    # по содержимому, поэтому без `--reinstall` отвечает «Nothing to upgrade».
-    command = [uv, "tool", "upgrade", "newproj", "--reinstall"]
+    # `uv tool upgrade` сохраняет исходный URL из receipt. Если старая версия
+    # была установлена с URL конкретного релиза, даже --reinstall повторно
+    # поставит этот старый архив. Новый тег даёт неизменяемый URL и заменяет
+    # именно пакет, а не только его зависимости.
+    latest = _latest_release_tag()
+    command = [uv, "tool", "install", "--reinstall", _release_archive_url(latest)]
     return subprocess.run(command, check=False).returncode
 
 
