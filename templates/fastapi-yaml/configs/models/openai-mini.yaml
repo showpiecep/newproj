@@ -1,0 +1,7 @@
+credential: openai
+client:
+  base_url: https://api.openai.com/v1
+  timeout: 30
+request:
+  model: gpt-4.1-mini
+  temperature: 0.2

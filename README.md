@@ -132,7 +132,7 @@ sh ~/.local/share/newproj/uninstall.sh
 
 | Шаблон | Назначение |
 |---|---|
-| [fastapi-yaml](templates/fastapi-yaml/) | FastAPI-сервис с типизированной YAML-конфигурацией, Loguru и настроенными ruff/pytest/pre-commit |
+| [fastapi-yaml](templates/fastapi-yaml/) | FastAPI-сервис с типизированной YAML-конфигурацией, профилями OpenAI-совместимых моделей, Loguru и настроенными ruff/pytest/pre-commit |
 | [inspect-eval](templates/inspect-eval/) | Сервис оценки на Inspect AI с LLM-судьёй, конфигами прогонов и просмотром логов |
 | [minimal](templates/minimal/) | Минимальный Python-проект без фреймворка с типизированной YAML-конфигурацией, ruff, pre-commit-хуками и правилами структуры |
 

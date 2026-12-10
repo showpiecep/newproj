@@ -58,7 +58,7 @@ rm -rf ~/templates/copier-templates
 
 | Шаблон | Назначение |
 |---|---|
-| [fastapi-yaml](https://github.com/showpiecep/newproj/tree/main/templates/fastapi-yaml) | FastAPI-сервис с типизированной конфигурацией из YAML вместо `.env`, Loguru, типизированным `app.state` и настроенными ruff/pytest/pre-commit |
+| [fastapi-yaml](https://github.com/showpiecep/newproj/tree/main/templates/fastapi-yaml) | FastAPI-сервис с типизированной YAML-конфигурацией, профилями OpenAI-совместимых моделей, Loguru и настроенными ruff/pytest/pre-commit |
 | [inspect-eval](https://github.com/showpiecep/newproj/tree/main/templates/inspect-eval) | Тестирующий сервис на Inspect AI: прогон датасета через тестируемый сервис, оценка LLM-судьёй по критериям, версионируемые конфиги прогонов и настроенный вид логов |
 | [minimal](https://github.com/showpiecep/newproj/tree/main/templates/minimal) | Минимальный Python-проект без фреймворка с типизированной YAML-конфигурацией, ruff, pre-commit-хуками и правилами структуры |
 

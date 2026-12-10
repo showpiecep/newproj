@@ -40,6 +40,7 @@ RUN groupadd --system app && useradd --system --gid app --home-dir /app app
 WORKDIR /app
 COPY --from=builder --chown=app:app /app/.venv ./.venv
 COPY --from=builder --chown=app:app /app/src ./src
+COPY --chown=app:app configs/models ./configs/models
 
 # Каталог принадлежит app: при старте bootstrap пишет рядом с config.yaml
 # config.template.yaml и config.schema.json.

@@ -11,6 +11,7 @@ from pydantic_settings import (
 from .requirements import UnfilledSettingsError, unfilled_fields
 from .sections.app import AppSettings
 from .sections.base import Base
+from .sections.llm import LlmSettings
 from .sections.logging import LoggingSettings
 
 
@@ -26,6 +27,7 @@ class Config(Base):
 
     app: AppSettings = AppSettings()
     logging: LoggingSettings = LoggingSettings()
+    llm: LlmSettings = LlmSettings()
 
     @classmethod
     def settings_customise_sources(

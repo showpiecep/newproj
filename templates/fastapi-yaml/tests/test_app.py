@@ -23,6 +23,7 @@ def test_bootstrap_writes_template_before_loading_config(tmp_path: Path) -> None
 
     with TestClient(app):
         assert app.state.config is application.config
+        assert app.state.llm is None
 
     assert (tmp_path / "config.schema.json").is_file()
     template = yaml.safe_load(template_path.read_text(encoding="utf-8"))
@@ -38,6 +39,7 @@ def test_bootstrap_writes_template_before_loading_config(tmp_path: Path) -> None
             "level": "INFO",
             "serialize": False,
         },
+        "llm": {"profile": None, "api_keys": {}},
     }
 
 

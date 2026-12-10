@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from starlette.datastructures import State
 
+from ..infrastructure.llm import OpenAIModel
 from ..settings import Config
 
 
@@ -11,6 +12,7 @@ class ApplicationState(State):
     """
 
     config: Config
+    llm: OpenAIModel | None
 
 
 class StatefulFastAPI(FastAPI):

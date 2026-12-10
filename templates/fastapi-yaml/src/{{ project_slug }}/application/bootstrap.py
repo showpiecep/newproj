@@ -1,12 +1,18 @@
+from collections.abc import Mapping
 from pathlib import Path
 
+from ..infrastructure.llm import DEFAULT_PROFILES_DIR, OpenAIClientFactory
 from ..observability import configure_logging
 from ..settings import AppSettings, Config
 from ..settings.artifacts import write_config_artifacts
 from .app import Application
 
 
-def bootstrap(config_path: str | Path = "config.yaml") -> Application:
+def bootstrap(
+    config_path: str | Path = "config.yaml",
+    *,
+    llm_client_factories: Mapping[str, OpenAIClientFactory] | None = None,
+) -> Application:
     """Generate the config template and schema, load config and assemble the application."""
 
     config_path = Path(config_path)
@@ -23,4 +29,8 @@ def bootstrap(config_path: str | Path = "config.yaml") -> Application:
     if configured_template_path != default_template_path:
         write_config_artifacts(Config, configured_template_path)
 
-    return Application(config)
+    return Application(
+        config,
+        profiles_dir=config_path.parent / DEFAULT_PROFILES_DIR,
+        llm_client_factories=llm_client_factories,
+    )

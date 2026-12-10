@@ -9,3 +9,7 @@ app:
 logging:
   level: INFO
   serialize: false
+
+llm:
+  profile: null
+  api_keys: {}

@@ -4,6 +4,11 @@
 !uv.lock
 !README.md
 !src
+!configs
+configs/*
+!configs/models
+configs/models/*
+!configs/models/*.yaml
 
 # Даже внутри src кеши и секреты в образ не нужны.
 **/__pycache__
