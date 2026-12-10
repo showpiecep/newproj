@@ -35,21 +35,33 @@ target-version = "py{{ python_version | replace('.', '') }}"
 preview = true
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PLR", "PLC0415", "C90"]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PLR", "PLC0415", "C90", "TID251"]
 # Комментарии, докстринги и сообщения об ошибках на русском: RUF001-003 считают
 # кириллицу «неоднозначной» и срабатывают на каждой второй строке.
 # RUF067/RUF069/RUF105/RUF201 — preview-правила, не связанные с декомпозицией,
 # ради которой включён preview; адресуются отдельным заходом.
 ignore = ["RUF001", "RUF002", "RUF003", "RUF067", "RUF069", "RUF105", "RUF201"]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Literal".msg = "Для закрытых наборов строк используйте enum.StrEnum с докстрингами элементов."
+"typing.Protocol".msg = "Объявляйте интерфейсы через abc.ABC и @abstractmethod."
+"typing_extensions.Literal".msg = "Для закрытых наборов строк используйте enum.StrEnum с докстрингами элементов."
+"typing_extensions.Protocol".msg = "Объявляйте интерфейсы через abc.ABC и @abstractmethod."
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-statements = 40
+# Дефолт ruff/pylint — 20; у нас интерфейсы и use case'ы узкие по правилам
+# AGENTS.md, поэтому порог ближе к «разросшийся класс», а не к общему случаю.
+max-public-methods = 7
+
+[tool.pylint.similarities]
+min-similarity-lines = 8
 
 [tool.ruff.lint.per-file-ignores]
 # Сравнение с конкретным ожидаемым значением — смысл теста, а не магическое число.
 "tests/**" = ["PLR2004"]
-
-[tool.ruff.lint.pylint]
-# Дефолт ruff/pylint — 20; у нас интерфейсы и use case'ы узкие по правилам
-# AGENTS.md, поэтому порог ближе к «разросшийся класс», а не к общему случаю.
-max-public-methods = 7

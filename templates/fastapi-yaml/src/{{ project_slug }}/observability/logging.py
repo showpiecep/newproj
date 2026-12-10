@@ -18,7 +18,7 @@ def configure_logging(settings: LoggingSettings) -> None:
     logger.remove()
     logger.add(
         sys.stderr,
-        level=settings.level,
+        level=settings.level.value,
         format=LOG_FORMAT,
         serialize=settings.serialize,
         backtrace=False,
