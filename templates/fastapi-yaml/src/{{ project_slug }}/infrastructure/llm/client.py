@@ -4,13 +4,17 @@ from pathlib import Path
 
 from openai import AsyncOpenAI, AsyncStream
 from openai.types.chat import ChatCompletion, ChatCompletionChunk, ChatCompletionMessageParam
-from openai.types.chat.completion_create_params import CompletionCreateParamsStreaming
+from openai.types.chat.completion_create_params import (
+    CompletionCreateParamsNonStreaming,
+    CompletionCreateParamsStreaming,
+)
 from pydantic import SecretStr, TypeAdapter
 
 from ...settings import LlmSettings
 from .connection import OpenAIClientFactory, OpenAIConnection
-from .profiles import COMPLETION_PARAMS, CompletionProfile
+from .profiles import CompletionProfile
 
+COMPLETION_PARAMS = TypeAdapter(CompletionCreateParamsNonStreaming)
 STREAM_PARAMS = TypeAdapter(CompletionCreateParamsStreaming)
 
 
@@ -22,25 +26,25 @@ class OpenAIModel:
         self._profile = profile
 
     async def complete(self, messages: Sequence[ChatCompletionMessageParam]) -> ChatCompletion:
-        options = self._profile.request.copy()
-        options.pop("stream_options", None)
+        options = self._profile.request.model_dump(exclude_unset=True, exclude={"stream_options"})
         params = COMPLETION_PARAMS.validate_python({**options, "messages": []}, extra="forbid")
         params["messages"] = messages
 
         return await self._client.chat.completions.create(
-            **params, extra_body=self._profile.extra_body
+            **params, extra_body=self._profile.extra_body.model_dump(exclude_unset=True)
         )
 
     async def stream(
         self, messages: Sequence[ChatCompletionMessageParam]
     ) -> AsyncStream[ChatCompletionChunk]:
+        options = self._profile.request.model_dump(exclude_unset=True)
         params = STREAM_PARAMS.validate_python(
-            {**self._profile.request, "messages": [], "stream": True}, extra="forbid"
+            {**options, "messages": [], "stream": True}, extra="forbid"
         )
         params["messages"] = messages
 
         return await self._client.chat.completions.create(
-            **params, extra_body=self._profile.extra_body
+            **params, extra_body=self._profile.extra_body.model_dump(exclude_unset=True)
         )
 
 
@@ -67,7 +71,8 @@ async def open_model(
         raise ValueError(f"В config.yaml не указан ключ llm.api_keys.{profile.credential}")
 
     # 3. Открыть клиент выбранного транспорта и управлять его жизненным циклом.
-    connection = OpenAIConnection(options=profile.client, credential=SecretStr(api_key))
+    options = profile.client.model_dump(exclude_unset=True)
+    connection = OpenAIConnection(options=options, credential=SecretStr(api_key))
     async with factory(connection) as client:
         yield OpenAIModel(client, profile)
 

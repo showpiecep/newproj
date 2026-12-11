@@ -19,7 +19,7 @@ hooks:
 config:
 	@uv run python scripts/config_init.py config.yaml
 
-# Шаблон конфигурации и его JSON Schema не должны отставать от моделей настроек.
+# Сверить YAML-шаблон и схемы с моделями, проверить все профили LLM.
 config-check:
 	uv run python scripts/config_template.py
 

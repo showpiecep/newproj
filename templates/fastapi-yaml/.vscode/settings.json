@@ -76,6 +76,7 @@
     "config*.yaml": "yaml"
   },
   "yaml.schemas": {
-    "./config.schema.json": ["config*.yaml"]
+    "./config.schema.json": ["config*.yaml", "!/configs/models/*.yaml"],
+    "./configs/models/profile.schema.json": ["/configs/models/*.yaml"]
   }
 }

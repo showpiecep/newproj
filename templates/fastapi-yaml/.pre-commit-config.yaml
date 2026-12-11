@@ -18,7 +18,7 @@ repos:
         entry: uv run python -m pytest -q
         language: system
         pass_filenames: false
-      # Пересобирает config.template.yaml и config.schema.json из моделей настроек.
+      # Пересобирает YAML-шаблон и схемы из моделей, проверяет профили LLM.
       # Если файлы изменились, pre-commit остановит коммит — добавьте их и повторите.
       - id: config-artifacts
         name: config template & schema

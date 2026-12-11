@@ -1,0 +1,233 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "ProfileClient": {
+      "additionalProperties": false,
+      "description": "Параметры подключения к OpenAI-совместимому API.",
+      "properties": {
+        "base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Базовый адрес API. Если отсутствует, адрес выбирает SDK.",
+          "title": "Base Url"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Таймаут в секундах. При отсутствии поля действует таймаут SDK, явный null отключает его.",
+          "title": "Timeout"
+        },
+        "max_retries": {
+          "default": 2,
+          "description": "Число повторных попыток SDK. 0 отключает повторы.",
+          "minimum": 0,
+          "title": "Max Retries",
+          "type": "integer"
+        }
+      },
+      "title": "ProfileClient",
+      "type": "object"
+    },
+    "ProfileExtraBody": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "Параметры вне основного контракта SDK и расширения конкретного провайдера.",
+      "properties": {
+        "top_k": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top K"
+        },
+        "max_tokens": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Tokens"
+        },
+        "reasoning_effort": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoning Effort"
+        }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "api_key",
+            "messages",
+            "stream",
+            "model",
+            "temperature",
+            "top_p",
+            "max_completion_tokens",
+            "stream_options"
+          ]
+        }
+      },
+      "title": "ProfileExtraBody",
+      "type": "object"
+    },
+    "ProfileRequest": {
+      "additionalProperties": false,
+      "description": "Модель и основные параметры генерации.",
+      "properties": {
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature"
+        },
+        "top_p": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top P"
+        },
+        "max_completion_tokens": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Completion Tokens"
+        },
+        "stream_options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileStreamOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "ProfileRequest",
+      "type": "object"
+    },
+    "ProfileStreamOptions": {
+      "additionalProperties": false,
+      "description": "Параметры, которые отправляются только при потоковом запросе.",
+      "properties": {
+        "include_usage": {
+          "default": false,
+          "title": "Include Usage",
+          "type": "boolean"
+        },
+        "include_obfuscation": {
+          "default": true,
+          "title": "Include Obfuscation",
+          "type": "boolean"
+        }
+      },
+      "title": "ProfileStreamOptions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Параметры подключения и запроса OpenAI-совместимой модели.",
+  "properties": {
+    "credential": {
+      "minLength": 1,
+      "title": "Credential",
+      "type": "string"
+    },
+    "transport": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Transport"
+    },
+    "client": {
+      "$ref": "#/$defs/ProfileClient"
+    },
+    "request": {
+      "$ref": "#/$defs/ProfileRequest"
+    },
+    "extra_body": {
+      "$ref": "#/$defs/ProfileExtraBody"
+    }
+  },
+  "required": [
+    "credential",
+    "client",
+    "request"
+  ],
+  "title": "CompletionProfile",
+  "type": "object"
+}

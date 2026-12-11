@@ -25,8 +25,8 @@ jobs:
           python-version: "{{ python_version }}"
           enable-cache: true
 
-      # Аналог make init для CI, но без пересборки config.template.yaml и
-      # config.schema.json: проверка ниже должна видеть файлы такими, какими их
+      # Аналог make init для CI без пересборки YAML-шаблона и схем:
+      # проверка ниже должна видеть файлы такими, какими их
       # закоммитили. --locked заодно ловит uv.lock, отставший от pyproject.toml.
       - name: Установить зависимости
         run: uv sync --locked --all-groups
